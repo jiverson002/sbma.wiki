@@ -14,7 +14,7 @@ Even for a single process application, a dynamic memory allocation library optim
 ## Key ideas
 ----
 
-  * It uses ''mmap'' to satisfy an allocation request and creates a file that will be used to persist the data of the associated memory pages when the slave is blocked.
+  * It uses `mmap` to satisfy an allocation request and creates a file that will be used to persist the data of the associated memory pages when the slave is blocked.
   * It relies on memory protection and signal handling to determine if the program is accessing any of the allocated pages and if so, the access mode (read or write).
   * It saves any pages that have been modified to its associated file when the slave process blocks due to a communication operation and
     * informs the OS that the associated address space does not need to be saved in the swap file, and
@@ -26,7 +26,7 @@ TODO: Explain how the usage of memory protection and signal handling works.
 ----
 SBMA implements four different read/write strategies for choosing when data should be transferred to/from disk. Each of the four strategies is a unique combination of the following read/write algorithms.
 
-**[[sbma:protocol:ar|Aggresive Read]]**\\
+**[[Aggressive Read|sbma:protocol:ar]]**\\
 Upon resuming execution, the first access anywhere in an allocation causes the relevant process to read the previous data from the disk for the entire allocation (if they exists) and give read permission to the allocation.
 
 **[[sbma:protocol:lr|Lazy Read]]** \\
@@ -50,19 +50,19 @@ The source code for the SBMA library is composed of a set of modules. As with mo
 |  vmm.c            ||||
 |  ipc.c              ||  mmu.c      ||
 
-//Note// There are currently some functions in ''mstate.c'' which can be accessed directly from the application via a ''SBMA_//function//()'' interface.
+**Note** There are currently some functions in `mstate.c` which can be accessed directly from the application via a `SBMA\_function\()` interface.
 
 The functionality provided by each module is briefly outlined below.
 
-  *''mextra.c'': SBMA library utility functions
-  *''hooks.c'': Interposition of ''libc''
-  *''mstate.c'': Modify or query the state pages
-  *''klmalloc.c'': Dynamic memory allocator
-  *''mcntrl.c'': Initialize and destroy VMM
-  *''malloc.c'': Allocates and releases system memory
-  *''vmm.c'': Controls memory paging
-  *''ipc.c'': Enforces system resource constraints
-  *''mmu.c'': Maintains internal records of allocations
+  * `mextra.c`: SBMA library utility functions
+  * `hooks.c`: Interposition of `libc`
+  * `mstate.c`: Modify or query the state pages
+  * `klmalloc.c`: Dynamic memory allocator
+  * `mcntrl.c`: Initialize and destroy VMM
+  * `malloc.c`: Allocates and releases system memory
+  * `vmm.c`: Controls memory paging
+  * `ipc.c`: Enforces system resource constraints
+  * `mmu.c`: Maintains internal records of allocations
 
 ## Implementation issues
 ----
