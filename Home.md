@@ -20,29 +20,20 @@ TODO: Explain how the usage of memory protection and signal handling works.
 ## Memory exchange strategies
 SBMA implements four different read/write strategies for choosing when data should be transferred to/from disk. Each of the four strategies is a unique combination of the following read/write algorithms.
 
-**[[Aggressive Read|protocol:ar]]**
+**[[Aggressive Read|protocol:ar]]**  
 Upon resuming execution, the first access anywhere in an allocation causes the relevant process to read the previous data from the disk for the entire allocation (if they exists) and give read permission to the allocation.
 
-**[[Lazy Read|protocol:lr]]**
+**[[Lazy Read|protocol:lr]]**  
 Rather than reading the previous data for an entire allocation upon first access, data is read at a smaller resolution a runtime parameter.
 
-**[[Aggressive Write|protocol:aw]]**
+**[[Aggressive Write|protocol:aw]]**  
 Before every blocking MPI operation, the currently executing process writes any modified pages to disk.
 
-**[[Lazy Write|protocol:lw]]**
+**[[Lazy Write|protocol:lw]]**  
 Modified pages are not written to disk before each blocking MPI operation. Instead, when the system memory becomes over-committed, according to a runtime parameter, the master process chooses as blocked slave which then writes all of its modified pages to disk.
 
 ## Implementation Design
-The source code for the SBMA library is composed of a set of modules. As with most modular software projects, each module provides a small set of independent functionalities. In this case, the modules are arranged into layers in the virtual memory stack, with well defined interfaces for interaction between layers. The virtual memory stack as implemented in the SBMA library is shown below.
-
-|  //Application//  ||||
-|  mextra.c            |  hooks.c   |||
-|  :::                 |  mstate.c    |  klmalloc.c  ||
-|  :::                 |  :::         |  mcntrl.c     |  malloc.c  |
-|  vmm.c            ||||
-|  ipc.c              ||  mmu.c      ||
-
-**Note** There are currently some functions in `mstate.c` which can be accessed directly from the application via a `SBMA\_function\()` interface.
+The source code for the SBMA library is composed of a set of modules. As with most modular software projects, each module provides a small set of independent functionalities. In this case, the modules are arranged into layers in the virtual memory stack, with well defined interfaces for interaction between layers. The virtual memory stack as implemented in the SBMA library is shown below (**TODO**).
 
 The functionality provided by each module is briefly outlined below.
 
@@ -57,17 +48,17 @@ The functionality provided by each module is briefly outlined below.
   * `mmu.c`: Maintains internal records of allocations
 
 ## Implementation issues
-**[[Valid VMM state|protocol:vs]]**
+**[[Valid VMM state|protocol:vs]]**  
 At any given time during application execution, it is critical that the VMM state be consistent and valid.
 
-**[[Multi-threaded applications|protocol:mtp]]**
+**[[Multi-threaded applications|protocol:mtp]]**  
 Special care needs to be taken when SBMA is being used in multi-threaded applications.
 
-**[[Dynamic running processes|protocol:drp]]**\\
+**[[Dynamic running processes|protocol:drp]]**  
 For many applications, statically choosing the number of running processes leads to inferior performance, since application memory footprints may change throughout application execution. Thus, it is often desirable to allow the number of running processes to by increased and decreased dynamically depending on resource consumption.
 
 ## Releases
-A comparison of the performance of the different releases on a set of benchmarks can be found [[sbma:results|here]].
+A comparison of the performance of the different releases on a set of benchmarks can be found [[here|results]].
 
 ### 0.3.x
 > Added support for multi-threaded processes.
